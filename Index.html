@@ -1,0 +1,478 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Auditoria de Llamadas</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--p:#00BFA5;--pd:#00A693;--pl:#E6F9F6;--t:#1A202C;--ts:#4A5568;--tm:#718096;--bg:#F7FAFC;--w:#fff;--b:#E2E8F0;--bl:#EDF2F7;--sh:0 1px 3px rgba(0,0,0,0.08);--g:#48BB78;--gl:#C6F6D5;--y:#ECC94B;--yl:#FEFCBF;--r:#F56565;--rl:#FED7D7;--gy:#A0AEC0;--gyl:#E2E8F0}
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:'Inter',sans-serif;background:var(--bg);color:var(--t);font-size:14px;line-height:1.5}
+.hd{background:var(--w);border-bottom:1px solid var(--b);padding:0 24px;height:64px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:100}
+.hd-l{display:flex;align-items:center;gap:12px}
+.lg{width:32px;height:32px;background:var(--p);border-radius:8px;display:flex;align-items:center;justify-content:center}
+.lg svg{width:20px;height:20px}
+.hd-t{font-size:18px;font-weight:600}
+.btn{display:inline-flex;align-items:center;gap:6px;padding:8px 16px;border-radius:8px;border:1px solid var(--b);background:var(--w);color:var(--ts);font-family:inherit;font-size:13px;font-weight:500;cursor:pointer;transition:all .15s}
+.btn:hover{background:var(--bg)}
+.btn-p{background:var(--p);color:#fff;border-color:var(--p)}
+.btn-p:hover{background:var(--pd)}
+.btn-d{color:var(--r);border-color:var(--rl)}
+.btn-d:hover{background:#FFF5F5}
+.btn-i{padding:6px;border-radius:6px}
+.ct{max-width:1400px;margin:0 auto;padding:24px}
+.cd{background:var(--w);border-radius:12px;border:1px solid var(--bl);box-shadow:var(--sh);margin-bottom:20px;overflow:hidden}
+.cb{padding:20px 24px}
+.tb{display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;flex-wrap:wrap;gap:12px}
+.tbr{display:flex;align-items:center;gap:12px;color:var(--tm);font-size:13px}
+.tbs{display:flex;align-items:center;gap:6px}
+.tbs strong{color:var(--t);font-weight:600}
+.fr{display:flex;gap:12px;flex-wrap:wrap;margin-bottom:8px}
+.fr:last-child{margin-bottom:0}
+.fs,.fi{padding:8px 12px;border:1px solid var(--b);border-radius:8px;font-family:inherit;font-size:13px;color:var(--t);background:var(--w);min-width:160px;transition:all .15s}
+.fs:focus,.fi:focus{outline:none;border-color:var(--p);box-shadow:0 0 0 3px var(--pl)}
+.fs{appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%23718096' stroke-width='2'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 10px center;padding-right:32px}
+.fi[type="date"]{min-width:140px}
+.st{width:100%;border-collapse:collapse}
+.st th{text-align:center;padding:12px 8px;font-size:12px;font-weight:500;color:var(--tm);text-transform:uppercase;letter-spacing:.5px;border-bottom:1px solid var(--b)}
+.st th:first-child{text-align:left;padding-left:24px}
+.st td{padding:14px 8px;text-align:center;border-bottom:1px solid var(--bl);font-size:13px}
+.st td:first-child{text-align:left;padding-left:24px;font-weight:500;color:var(--t)}
+.st tr:last-child td{border-bottom:none}
+.bc{display:inline-flex;align-items:center;justify-content:center;min-width:28px;height:28px;border-radius:14px;font-size:12px;font-weight:600}
+.bcg{background:var(--gl);color:#276749}
+.bcy{background:var(--yl);color:#975A16}
+.bcr{background:var(--rl);color:#C53030}
+.bcgy{background:var(--gyl);color:var(--ts)}
+.tc{overflow-x:auto}
+.dt{width:100%;border-collapse:collapse;min-width:1200px}
+.dt th{background:var(--bg);padding:10px 8px;font-size:11px;font-weight:600;color:var(--tm);text-transform:uppercase;letter-spacing:.5px;text-align:left;border-bottom:1px solid var(--b);white-space:nowrap}
+.dt th:first-child{padding-left:24px}
+.dt th:last-child{padding-right:24px}
+.dt td{padding:12px 8px;border-bottom:1px solid var(--bl);font-size:13px;vertical-align:middle}
+.dt td:first-child{padding-left:24px}
+.dt td:last-child{padding-right:24px}
+.dt tr:hover td{background:var(--pl)}
+.dt tr:last-child td{border-bottom:none}
+.cm{color:var(--tm)}
+.cl{color:var(--p);text-decoration:none;font-weight:500}
+.cl:hover{text-decoration:underline}
+.bs{display:inline-flex;align-items:center;padding:4px 10px;border-radius:12px;font-size:11px;font-weight:600;white-space:nowrap}
+.sc{background:var(--gl);color:#276749}
+.sp{background:var(--yl);color:#975A16}
+.snc{background:var(--rl);color:#C53030}
+.sna{background:var(--gyl);color:var(--ts)}
+.ac{display:flex;gap:4px}
+.fg{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
+@media(max-width:1024px){.fg{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:640px){.fg{grid-template-columns:1fr}}
+.fgp{display:flex;flex-direction:column;gap:6px}
+.fgp.fw{grid-column:1/-1}
+.fgp.hw{grid-column:span 2}
+@media(max-width:640px){.fgp.hw{grid-column:1}}
+.fl{font-size:12px;font-weight:500;color:var(--ts)}
+.fc{padding:10px 12px;border:1px solid var(--b);border-radius:8px;font-family:inherit;font-size:13px;color:var(--t);background:var(--w);width:100%;transition:all .15s}
+.fc:focus{outline:none;border-color:var(--p);box-shadow:0 0 0 3px var(--pl)}
+.fc::placeholder{color:var(--tm)}
+.rs{display:flex;flex-direction:column;gap:12px}
+.rr{display:flex;align-items:center;gap:16px;padding:12px 16px;background:var(--bg);border-radius:8px;border:1px solid var(--bl)}
+.rl{font-weight:500;color:var(--t);min-width:100px;font-size:13px}
+.ro{display:flex;gap:8px;flex-shrink:0}
+.rb{padding:6px 14px;border-radius:6px;border:1px solid var(--b);background:var(--w);font-family:inherit;font-size:12px;font-weight:500;cursor:pointer;transition:all .15s;color:var(--ts)}
+.rb:hover{border-color:var(--p);color:var(--p)}
+.rb.a{border-color:transparent;color:#fff}
+.rb.a.c{background:var(--g)}
+.rb.a.p{background:var(--y);color:#744210}
+.rb.a.nc{background:var(--r)}
+.rb.a.na{background:var(--gy)}
+.rn{flex:1;min-width:200px}
+.rn input{width:100%;padding:8px 12px;border:1px solid var(--b);border-radius:6px;font-family:inherit;font-size:12px;background:var(--w)}
+.rn input:focus{outline:none;border-color:var(--p)}
+.tg{margin-top:16px}
+.tg .fl{margin-bottom:6px;display:block}
+.ft{width:100%;padding:12px;border:1px solid var(--b);border-radius:8px;font-family:inherit;font-size:13px;resize:vertical;min-height:80px;transition:all .15s}
+.ft:focus{outline:none;border-color:var(--p);box-shadow:0 0 0 3px var(--pl)}
+.dh{display:flex;justify-content:space-between;align-items:center;margin-bottom:20px}
+.dtit{font-size:20px;font-weight:600}
+.da{display:flex;gap:8px}
+.dg{display:grid;grid-template-columns:repeat(4,1fr);gap:20px;margin-bottom:20px}
+@media(max-width:768px){.dg{grid-template-columns:repeat(2,1fr)}}
+.di{display:flex;flex-direction:column;gap:4px}
+.dlb{font-size:11px;font-weight:600;color:var(--tm);text-transform:uppercase;letter-spacing:.5px}
+.dv{font-size:14px;color:var(--t)}
+.dv.lk{color:var(--p);word-break:break-all}
+.dr{display:flex;flex-direction:column;gap:8px}
+.drr{display:flex;justify-content:space-between;align-items:center;padding:12px 16px;background:var(--bg);border-radius:8px;border:1px solid var(--bl)}
+.es{text-align:center;padding:60px 20px;color:var(--tm)}
+.es svg{width:48px;height:48px;margin-bottom:16px;opacity:.4}
+.mo{display:none;position:fixed;inset:0;background:rgba(0,0,0,0.4);z-index:1000;align-items:center;justify-content:center;backdrop-filter:blur(4px)}
+.mo.a{display:flex}
+.md{background:var(--w);border-radius:16px;padding:24px;max-width:420px;width:90%;box-shadow:0 10px 15px -3px rgba(0,0,0,0.1);animation:mi .2s ease}
+@keyframes mi{from{opacity:0;transform:scale(0.95)}to{opacity:1;transform:scale(1)}}
+.mt{font-size:16px;font-weight:600;margin-bottom:8px}
+.mb{color:var(--ts);font-size:14px;margin-bottom:20px}
+.mf{display:flex;gap:8px;justify-content:flex-end}
+.toc{position:fixed;bottom:24px;right:24px;z-index:1001;display:flex;flex-direction:column;gap:8px}
+.to{background:var(--t);color:#fff;padding:12px 20px;border-radius:10px;box-shadow:0 10px 15px -3px rgba(0,0,0,0.1);font-size:13px;display:flex;align-items:center;gap:8px;animation:ti .3s ease}
+.to.s{background:var(--g)}
+.to.e{background:var(--r)}
+@keyframes ti{from{opacity:0;transform:translateX(20px)}to{opacity:1;transform:translateX(0)}}
+.h{display:none!important}
+@media(max-width:768px){.hd{padding:0 16px}.ct{padding:16px}.tb{flex-direction:column;align-items:flex-start}.rr{flex-direction:column;align-items:flex-start}.ro{flex-wrap:wrap}}
+::-webkit-scrollbar{width:8px;height:8px}
+::-webkit-scrollbar-track{background:var(--bg)}
+::-webkit-scrollbar-thumb{background:var(--b);border-radius:4px}
+::-webkit-scrollbar-thumb:hover{background:var(--tm)}
+</style>
+<base target="_blank">
+</head>
+<body>
+<header class="hd">
+<div class="hd-l">
+<div class="lg"><svg viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.5" stroke-linecap="round"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2z"/><path d="M12 6v6l4 2"/></svg></div>
+<span class="hd-t">Auditoria de Llamadas</span>
+</div>
+<button class="btn btn-p" onclick="sf()">
+<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+Nueva Auditoria
+</button>
+</header>
+
+<main class="ct">
+<!-- List View -->
+<div id="lv">
+<div style="display:flex;justify-content:flex-end;margin-bottom:16px">
+<button class="btn" onclick="ex()">
+<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+Exportar a Excel
+</button>
+</div>
+
+<div class="cd">
+<div class="cb">
+<div class="tb">
+<div style="display:flex;align-items:center;gap:12px">
+<button class="btn" onclick="tf()">
+<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/><line x1="12" y1="21" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="3"/><line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/><line x1="1" y1="14" x2="7" y2="14"/><line x1="9" y1="8" x2="15" y2="8"/><line x1="17" y1="16" x2="23" y2="16"/></svg>
+Filtros
+<svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+</button>
+</div>
+<div class="tbr">
+<div class="tbs">
+<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/></svg>
+Auditorias: <strong id="ta">0</strong>
+</div>
+<div class="tbs">
+<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+Tiempo: <strong id="tt">00:00</strong>
+</div>
+</div>
+</div>
+<div id="fp">
+<div class="fr">
+<select class="fs" id="fn" onchange="af()"><option value="">Nombre del auditado</option></select>
+<select class="fs" id="fe" onchange="af()"><option value="">Estado</option><option value="Calificado">Calificado</option><option value="Descalificado">Descalificado</option><option value="Volver a Llamar">Volver a Llamar</option></select>
+<select class="fs" id="fa" onchange="af()"><option value="">Auditor</option></select>
+<select class="fs" id="fi" onchange="af()"><option value="">ICP</option></select>
+</div>
+<div class="fr">
+<select class="fs" id="fv" onchange="af()"><option value="">Version</option></select>
+<select class="fs" id="fc" onchange="af()"><option value="">Cargo</option></select>
+<div style="display:flex;gap:8px;flex:1">
+<input type="date" class="fi" id="fd" onchange="af()">
+<input type="date" class="fi" id="fh" onchange="af()">
+</div>
+</div>
+</div>
+</div>
+</div>
+
+<div class="cd">
+<div style="padding:0">
+<table class="st">
+<thead><tr><th>Seccion</th><th>Cumple</th><th>Parcial</th><th>No Cumple</th><th>No Aplica</th><th>Total</th></tr></thead>
+<tbody id="sb">
+<tr><td>I. Tono</td><td><span class="bc bcg" id="s-t-c">0</span></td><td><span class="bc bcy" id="s-t-p">0</span></td><td><span class="bc bcr" id="s-t-nc">0</span></td><td><span class="bc bcgy" id="s-t-na">0</span></td><td><strong id="s-t-t">0</strong></td></tr>
+<tr><td>II. Preguntas</td><td><span class="bc bcg" id="s-p-c">0</span></td><td><span class="bc bcy" id="s-p-p">0</span></td><td><span class="bc bcr" id="s-p-nc">0</span></td><td><span class="bc bcgy" id="s-p-na">0</span></td><td><strong id="s-p-t">0</strong></td></tr>
+<tr><td>III. Beneficios</td><td><span class="bc bcg" id="s-b-c">0</span></td><td><span class="bc bcy" id="s-b-p">0</span></td><td><span class="bc bcr" id="s-b-nc">0</span></td><td><span class="bc bcgy" id="s-b-na">0</span></td><td><strong id="s-b-t">0</strong></td></tr>
+<tr><td>IV. Riesgo</td><td><span class="bc bcg" id="s-r-c">0</span></td><td><span class="bc bcy" id="s-r-p">0</span></td><td><span class="bc bcr" id="s-r-nc">0</span></td><td><span class="bc bcgy" id="s-r-na">0</span></td><td><strong id="s-r-t">0</strong></td></tr>
+<tr><td>V. Acuerdos</td><td><span class="bc bcg" id="s-a-c">0</span></td><td><span class="bc bcy" id="s-a-p">0</span></td><td><span class="bc bcr" id="s-a-nc">0</span></td><td><span class="bc bcgy" id="s-a-na">0</span></td><td><strong id="s-a-t">0</strong></td></tr>
+</tbody>
+</table>
+</div>
+</div>
+
+<div class="cd">
+<div style="padding:0">
+<div class="tc">
+<table class="dt" id="ht">
+<thead>
+<tr>
+<th>Fecha Auditoria</th><th>Fecha Llamada</th><th>Nombre</th><th>ICP</th><th>Version</th><th>Cargo</th>
+<th>Llamada</th><th>Duracion</th><th>Estado</th><th>Tono</th><th>Notas</th>
+<th>Preguntas</th><th>Notas</th><th>Beneficios</th><th>Notas</th>
+<th>Riesgo</th><th>Notas</th><th>Acuerdos</th><th>Notas</th>
+<th>Auditor</th><th>Observaciones</th><th>Compromisos</th><th>Acciones</th>
+</tr>
+</thead>
+<tbody id="hb"></tbody>
+</table>
+</div>
+</div>
+</div>
+</div>
+
+<!-- Form View -->
+<div id="fv" class="h">
+<div style="margin-bottom:16px">
+<button class="btn" onclick="sl()">
+<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg>
+Volver
+</button>
+</div>
+
+<div class="cd"><div class="cb">
+<div class="fg">
+<div class="fgp"><label class="fl">Fecha de Auditoria</label><input type="date" class="fc" id="ffea"></div>
+<div class="fgp"><label class="fl">Fecha de Llamada</label><input type="date" class="fc" id="ffel"></div>
+<div class="fgp hw"><label class="fl">Nombre</label><input type="text" class="fc" id="fnom" placeholder="Nombre del auditado"></div>
+<div class="fgp"><label class="fl">ICP</label><select class="fc" id="ficp"><option value="">Seleccionar</option><option>COL</option><option>MEX</option><option>ARG</option></select></div>
+<div class="fgp"><label class="fl">Version</label><select class="fc" id="fver"><option value="">Seleccionar</option><option>AE</option><option>BE</option></select></div>
+<div class="fgp"><label class="fl">Cargo</label><select class="fc" id="fcar"><option value="">Seleccionar</option><option>Contador</option><option>Administrador</option></select></div>
+<div class="fgp"><label class="fl">Estado</label><select class="fc" id="fest"><option value="">Seleccionar</option><option>Calificado</option><option>Descalificado</option><option>Volver a Llamar</option></select></div>
+<div class="fgp hw"><label class="fl">Link de Llamada</label><input type="url" class="fc" id="flink" placeholder="https://..."></div>
+<div class="fgp"><label class="fl">Duracion (mm:ss)</label><input type="text" class="fc" id="fdur" placeholder="mm:ss"></div>
+<div class="fgp"><label class="fl">Auditor</label><input type="text" class="fc" id="faud" placeholder="Nombre del auditor"></div>
+</div>
+</div></div>
+
+<div class="cd"><div class="cb">
+<div class="rs">
+<div class="rr"><span class="rl">I. Tono</span><div class="ro">
+<button class="rb" data-v="cumple" onclick="sr('tono','cumple',this)">Cumple</button>
+<button class="rb" data-v="parcial" onclick="sr('tono','parcial',this)">Parcial</button>
+<button class="rb" data-v="no-cumple" onclick="sr('tono','no-cumple',this)">No Cumple</button>
+<button class="rb" data-v="no-aplica" onclick="sr('tono','no-aplica',this)">No Aplica</button>
+</div><div class="rn"><input type="text" id="ntono" placeholder="Nota (opcional)"></div></div>
+<div class="rr"><span class="rl">II. Preguntas</span><div class="ro">
+<button class="rb" data-v="cumple" onclick="sr('preguntas','cumple',this)">Cumple</button>
+<button class="rb" data-v="parcial" onclick="sr('preguntas','parcial',this)">Parcial</button>
+<button class="rb" data-v="no-cumple" onclick="sr('preguntas','no-cumple',this)">No Cumple</button>
+<button class="rb" data-v="no-aplica" onclick="sr('preguntas','no-aplica',this)">No Aplica</button>
+</div><div class="rn"><input type="text" id="npreg" placeholder="Nota (opcional)"></div></div>
+<div class="rr"><span class="rl">III. Beneficios</span><div class="ro">
+<button class="rb" data-v="cumple" onclick="sr('beneficios','cumple',this)">Cumple</button>
+<button class="rb" data-v="parcial" onclick="sr('beneficios','parcial',this)">Parcial</button>
+<button class="rb" data-v="no-cumple" onclick="sr('beneficios','no-cumple',this)">No Cumple</button>
+<button class="rb" data-v="no-aplica" onclick="sr('beneficios','no-aplica',this)">No Aplica</button>
+</div><div class="rn"><input type="text" id="nben" placeholder="Nota (opcional)"></div></div>
+<div class="rr"><span class="rl">IV. Riesgo</span><div class="ro">
+<button class="rb" data-v="cumple" onclick="sr('riesgo','cumple',this)">Cumple</button>
+<button class="rb" data-v="parcial" onclick="sr('riesgo','parcial',this)">Parcial</button>
+<button class="rb" data-v="no-cumple" onclick="sr('riesgo','no-cumple',this)">No Cumple</button>
+<button class="rb" data-v="no-aplica" onclick="sr('riesgo','no-aplica',this)">No Aplica</button>
+</div><div class="rn"><input type="text" id="nries" placeholder="Nota (opcional)"></div></div>
+<div class="rr"><span class="rl">V. Acuerdos</span><div class="ro">
+<button class="rb" data-v="cumple" onclick="sr('acuerdos','cumple',this)">Cumple</button>
+<button class="rb" data-v="parcial" onclick="sr('acuerdos','parcial',this)">Parcial</button>
+<button class="rb" data-v="no-cumple" onclick="sr('acuerdos','no-cumple',this)">No Cumple</button>
+<button class="rb" data-v="no-aplica" onclick="sr('acuerdos','no-aplica',this)">No Aplica</button>
+</div><div class="rn"><input type="text" id="nacu" placeholder="Nota (opcional)"></div></div>
+</div>
+</div></div>
+
+<div class="cd"><div class="cb">
+<div class="tg"><label class="fl">Observaciones</label><textarea class="ft" id="fobs" placeholder="Observaciones generales..."></textarea></div>
+<div class="tg"><label class="fl">Compromisos</label><textarea class="ft" id="fcom" placeholder="Compromisos adquiridos..."></textarea></div>
+</div></div>
+
+<div style="display:flex;justify-content:flex-end;gap:12px;margin-top:20px">
+<button class="btn" onclick="sl()">Cancelar</button>
+<button class="btn btn-p" onclick="sa()">
+<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>
+Guardar Auditoria
+</button>
+</div>
+</div>
+
+<!-- Detail View -->
+<div id="dv" class="h">
+<div style="margin-bottom:16px">
+<button class="btn" onclick="sl()">
+<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg>
+Volver
+</button>
+</div>
+<div class="cd"><div class="cb">
+<div class="dh"><h2 class="dtit" id="dnom">-</h2><div class="da">
+<button class="btn" onclick="ec()">
+<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+Editar
+</button>
+<button class="btn btn-d" onclick="dc()">
+<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
+Eliminar
+</button>
+</div></div>
+<div class="dg" id="dg"></div>
+<div class="dr" id="drr"></div>
+<div style="margin-top:20px;padding-top:20px;border-top:1px solid var(--bl)">
+<div class="di" style="margin-bottom:16px"><span class="dlb">Observaciones</span><span class="dv" id="dobs">-</span></div>
+<div class="di"><span class="dlb">Compromisos</span><span class="dv" id="dcom">-</span></div>
+</div>
+</div></div>
+</div>
+</main>
+
+<div class="mo" id="mo"><div class="md"><div class="mt" id="mt">Confirmar</div><div class="mb" id="mb">¿Estas seguro?</div><div class="mf"><button class="btn" onclick="cm()">Cancelar</button><button class="btn btn-p" id="mcb" onclick="cf()">Confirmar</button></div></div></div>
+<div class="toc" id="toc"></div>
+<script>
+let audits=JSON.parse(localStorage.getItem('alegra_a2'))||[];
+let ceid=null,cvid=null,cr={},ma=null;
+
+const demo=[
+{id:1,fea:'2026-04-20',fel:'2026-04-17',nom:'Anderson Aguirre',icp:'COL',ver:'AE',car:'Contador',link:'https://apps.sae1.pure.cloud/directory/',dur:'01:31',est:'Volver a Llamar',aud:'Cris',rat:{tono:'parcial',preguntas:'cumple',beneficios:'no-aplica',riesgo:'no-aplica',acuerdos:'no-aplica'},not:{tono:'',preguntas:'',beneficios:'',riesgo:'',acuerdos:''},obs:'',com:''},
+{id:2,fea:'2026-04-17',fel:'2026-04-17',nom:'Juan Molano',icp:'COL',ver:'AE',car:'Contador',link:'',dur:'02:01',est:'Volver a Llamar',aud:'Luis',rat:{tono:'cumple',preguntas:'parcial',beneficios:'parcial',riesgo:'parcial',acuerdos:'parcial'},not:{tono:'',preguntas:'',beneficios:'',riesgo:'',acuerdos:''},obs:'- Coordinar con...',com:''},
+{id:3,fea:'2026-04-17',fel:'2026-04-17',nom:'Katerine Aguirre',icp:'COL',ver:'AE',car:'Contador',link:'',dur:'00:39',est:'Descalificado',aud:'Cris',rat:{tono:'parcial',preguntas:'no-cumple',beneficios:'no-cumple',riesgo:'no-cumple',acuerdos:'no-cumple'},not:{tono:'',preguntas:'',beneficios:'',riesgo:'',acuerdos:''},obs:'',com:''},
+{id:4,fea:'2026-04-18',fel:'2026-04-16',nom:'Orlando Salazar',icp:'COL',ver:'AE',car:'Contador',link:'',dur:'01:29',est:'Volver a Llamar',aud:'Luis',rat:{tono:'cumple',preguntas:'parcial',beneficios:'parcial',riesgo:'parcial',acuerdos:'cumple'},not:{tono:'',preguntas:'',beneficios:'',riesgo:'',acuerdos:''},obs:'- "te llamo a est...',com:''},
+{id:5,fea:'2026-04-17',fel:'2026-04-16',nom:'Alejandro Tavera',icp:'MEX',ver:'AE',car:'Contador',link:'',dur:'09:52',est:'Volver a Llamar',aud:'Gets',rat:{tono:'cumple',preguntas:'parcial',beneficios:'cumple',riesgo:'no-aplica',acuerdos:'no-aplica'},not:{tono:'',preguntas:'',beneficios:'',riesgo:'',acuerdos:''},obs:'- interrupcion t...',com:''}
+];
+
+document.addEventListener('DOMContentLoaded',()=>{
+if(!audits.length){audits=[...demo];ss()}
+document.getElementById('ffea').valueAsDate=new Date();
+us();rh();usm();pf();
+});
+
+function ss(){localStorage.setItem('alegra_a2',JSON.stringify(audits))}
+function gid(id){return document.getElementById(id)}
+
+// Views
+function sl(){gid('lv').classList.remove('h');gid('fv').classList.add('h');gid('dv').classList.add('h');ceid=null;cvid=null;cfm()}
+function sf(){gid('lv').classList.add('h');gid('fv').classList.remove('h');gid('dv').classList.add('h');ceid=null;gid('ffea').valueAsDate=new Date()}
+function sd(id){
+let a=audits.find(x=>x.id===id);if(!a)return;cvid=id;
+gid('lv').classList.add('h');gid('fv').classList.add('h');gid('dv').classList.remove('h');
+gid('dnom').textContent=a.nom;
+gid('dg').innerHTML=`<div class="di"><span class="dlb">Estado</span><span class="dv">${a.est||'-'}</span></div><div class="di"><span class="dlb">Fecha Auditoria</span><span class="dv">${fd(a.fea)}</span></div><div class="di"><span class="dlb">Fecha Llamada</span><span class="dv">${fd(a.fel)}</span></div><div class="di"><span class="dlb">Version</span><span class="dv">${a.ver||'-'}</span></div><div class="di"><span class="dlb">Cargo</span><span class="dv">${a.car||'-'}</span></div><div class="di"><span class="dlb">Auditor</span><span class="dv">${a.aud||'-'}</span></div><div class="di"><span class="dlb">Duracion</span><span class="dv">${a.dur||'-'}</span></div><div class="di" style="grid-column:1/-1"><span class="dlb">Link de Llamada</span><a href="${a.link}" target="_blank" class="dv lk">${a.link||'-'}</a></div>`;
+let sec=['tono','preguntas','beneficios','riesgo','acuerdos'],lbl=['I. Tono','II. Preguntas','III. Beneficios','IV. Riesgo','V. Acuerdos'];
+gid('drr').innerHTML=sec.map((s,i)=>{let v=a.rat[s],c=v==='cumple'?'sc':v==='parcial'?'sp':v==='no-cumple'?'snc':'sna',t=v==='cumple'?'Cumple':v==='parcial'?'Parcial':v==='no-cumple'?'No Cumple':'No Aplica';return`<div class="drr"><span style="font-weight:500">${lbl[i]}</span><span class="bs ${c}">${t}</span></div>`}).join('');
+gid('dobs').textContent=a.obs||'-';gid('dcom').textContent=a.com||'-';
+}
+
+// Rating
+function sr(sec,val,btn){
+let r=btn.closest('.rr');r.querySelectorAll('.rb').forEach(b=>b.classList.remove('a','c','p','nc','na'));
+btn.classList.add('a',val==='cumple'?'c':val==='parcial'?'p':val==='no-cumple'?'nc':'na');
+cr[sec]=val;
+}
+
+// Save
+function sa(){
+let a={id:ceid||Date.now(),fea:gid('ffea').value,fel:gid('ffel').value,nom:gid('fnom').value,icp:gid('ficp').value,ver:gid('fver').value,car:gid('fcar').value,est:gid('fest').value,link:gid('flink').value,dur:gid('fdur').value,aud:gid('faud').value,rat:{...cr},not:{tono:gid('ntono').value,preguntas:gid('npreg').value,beneficios:gid('nben').value,riesgo:gid('nries').value,acuerdos:gid('nacu').value},obs:gid('fobs').value,com:gid('fcom').value};
+if(!a.nom){st('El nombre es obligatorio','e');return}
+if(ceid){let i=audits.findIndex(x=>x.id===ceid);if(i>=0)audits[i]=a}
+else audits.unshift(a);
+ss();st(ceid?'Auditoria actualizada':'Auditoria guardada','s');sl();us();rh();usm();pf();
+}
+
+// Edit
+function ea(id){
+let a=audits.find(x=>x.id===id);if(!a)return;ceid=id;sf();
+gid('ffea').value=a.fea;gid('ffel').value=a.fel;gid('fnom').value=a.nom;gid('ficp').value=a.icp;gid('fver').value=a.ver;gid('fcar').value=a.car;gid('fest').value=a.est;gid('flink').value=a.link;gid('fdur').value=a.dur;gid('faud').value=a.aud;gid('fobs').value=a.obs;gid('fcom').value=a.com;
+cr={...a.rat};Object.keys(a.rat).forEach(s=>{let v=a.rat[s],r=document.querySelector(`[onclick*="'${s}'"]`).closest('.rr'),b=r.querySelector(`[data-v="${v}"]`);if(b)b.classList.add('a',v==='cumple'?'c':v==='parcial'?'p':v==='no-cumple'?'nc':'na')});
+if(a.not){gid('ntono').value=a.not.tono||'';gid('npreg').value=a.not.preguntas||'';gid('nben').value=a.not.beneficios||'';gid('nries').value=a.not.riesgo||'';gid('nacu').value=a.not.acuerdos||''}
+}
+function ec(){if(cvid)ea(cvid)}
+
+// Delete
+function da(id){sm('Eliminar Auditoria','¿Eliminar esta auditoria?',()=>{audits=audits.filter(x=>x.id!==id);ss();st('Eliminada','s');sl();us();rh();usm();pf()})}
+function dc(){if(cvid)da(cvid)}
+
+// Clear form
+function cfm(){
+gid('ffea').valueAsDate=new Date();gid('ffel').value='';gid('fnom').value='';gid('ficp').value='';gid('fver').value='';gid('fcar').value='';gid('fest').value='';gid('flink').value='';gid('fdur').value='';gid('faud').value='';gid('fobs').value='';gid('fcom').value='';
+document.querySelectorAll('.rb').forEach(b=>b.classList.remove('a','c','p','nc','na'));
+document.querySelectorAll('.rn input').forEach(i=>i.value='');cr={};ceid=null;
+}
+
+// Stats
+function us(){
+gid('ta').textContent=audits.length;
+let ts=0;audits.forEach(a=>{if(a.dur){let p=a.dur.split(':');if(p.length===2)ts+=parseInt(p[0])*60+parseInt(p[1])}});
+gid('tt').textContent=`${String(Math.floor(ts/60)).padStart(2,'0')}:${String(ts%60).padStart(2,'0')}`;
+}
+
+// Summary
+function usm(){
+let sec=['tono','preguntas','beneficios','riesgo','acuerdos'],val=['cumple','parcial','no-cumple','no-aplica'];
+sec.forEach(s=>{val.forEach(v=>{let c=audits.filter(a=>a.rat[s]===v).length;let el=gid(`s-${s[0]}-${v==='cumple'?'c':v==='parcial'?'p':v==='no-cumple'?'nc':'na'}`);if(el)el.textContent=c});gid(`s-${s[0]}-t`).textContent=audits.length});
+}
+
+// History render
+function rh(data=audits){
+let tb=gid('hb');
+if(!data.length){tb.innerHTML=`<tr><td colspan="23" class="es"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"/></svg><p>No hay auditorias registradas.</p></td></tr>`;return}
+let sb=(v)=>{if(!v)return'<span class="bs sna">-</span>';let c=v==='cumple'?'sc':v==='parcial'?'sp':v==='no-cumple'?'snc':'sna',t=v==='cumple'?'Cumple':v==='parcial'?'Parcial':v==='no-cumple'?'No Cumple':'No Aplica';return`<span class="bs ${c}">${t}</span>`};
+tb.innerHTML=data.map(a=>`<tr>
+<td>${fd(a.fea)}</td><td>${fd(a.fel)}</td><td><strong style="color:var(--p);cursor:pointer" onclick="sd(${a.id})">${a.nom}</strong></td>
+<td>${a.icp||'-'}</td><td>${a.ver||'-'}</td><td>${a.car||'-'}</td>
+<td>${a.link?`<a href="${a.link}" target="_blank" class="cl">Abrir ↗</a>`:'-'}</td><td class="cm">${a.dur||'-'}</td><td>${a.est||'-'}</td>
+<td>${sb(a.rat.tono)}</td><td class="cm">${a.not?.tono||'-'}</td>
+<td>${sb(a.rat.preguntas)}</td><td class="cm">${a.not?.preguntas||'-'}</td>
+<td>${sb(a.rat.beneficios)}</td><td class="cm">${a.not?.beneficios||'-'}</td>
+<td>${sb(a.rat.riesgo)}</td><td class="cm">${a.not?.riesgo||'-'}</td>
+<td>${sb(a.rat.acuerdos)}</td><td class="cm">${a.not?.acuerdos||'-'}</td>
+<td>${a.aud||'-'}</td><td class="cm">${a.obs||'-'}</td><td class="cm">${a.com||'-'}</td>
+<td><div class="ac">
+<button class="btn btn-i" onclick="sd(${a.id})" title="Ver"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg></button>
+<button class="btn btn-i" onclick="ea(${a.id})" title="Editar"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg></button>
+<button class="btn btn-i btn-d" onclick="da(${a.id})" title="Eliminar"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg></button>
+</div></td>
+</tr>`).join('');
+}
+
+// Filters
+let fpv=false;
+function tf(){fpv=!fpv;gid('fp').style.display=fpv?'block':'none'}
+function pf(){
+let n=[...new Set(audits.map(a=>a.nom).filter(Boolean))],a=[...new Set(audits.map(a=>a.aud).filter(Boolean))],v=[...new Set(audits.map(a=>a.ver).filter(Boolean))],c=[...new Set(audits.map(a=>a.car).filter(Boolean))],i=[...new Set(audits.map(a=>a.icp).filter(Boolean))];
+['fn','fa','fv','fc','fi'].forEach((id,idx)=>{let arr=[n,a,v,c,i][idx],el=gid(id);el.innerHTML=`<option value="">${el.options[0].text}</option>`+arr.map(x=>`<option value="${x}">${x}</option>`).join('')});
+}
+function af(){
+let f={n:gid('fn').value,e:gid('fe').value,a:gid('fa').value,i:gid('fi').value,v:gid('fv').value,c:gid('fc').value,d:gid('fd').value,h:gid('fh').value};
+let fd=a=>{if(!a)return true;if(!f.d&&!f.h)return true;let d=new Date(a);if(f.d&&d<new Date(f.d))return false;if(f.h&&d>new Date(f.h))return false;return true};
+let r=audits.filter(a=>(!f.n||a.nom===f.n)&&(!f.e||a.est===f.e)&&(!f.a||a.aud===f.a)&&(!f.i||a.icp===f.i)&&(!f.v||a.ver===f.v)&&(!f.c||a.car===f.c)&&fd(a.fea));
+rh(r);
+}
+
+// Export
+function ex(){
+if(!audits.length){st('No hay datos','e');return}
+let h=['ID','Fecha_Auditoria','Fecha_Llamada','Nombre','ICP','Version','Cargo','Estado','Link','Duracion','Auditor','Tono','Preguntas','Beneficios','Riesgo','Acuerdos','Observaciones','Compromisos'];
+let r=audits.map(a=>[a.id,a.fea,a.fel,a.nom,a.icp,a.ver,a.car,a.est,a.link,a.dur,a.aud,a.rat.tono||'',a.rat.preguntas||'',a.rat.beneficios||'',a.rat.riesgo||'',a.rat.acuerdos||'',(a.obs||'').replace(/,/g,';'),(a.com||'').replace(/,/g,';')]);
+let csv=[h.join(','),...r.map(x=>x.join(','))].join('\n');
+let b=new Blob(["\uFEFF"+csv],{type:'text/csv;charset=utf-8;'}),l=document.createElement('a'),u=URL.createObjectURL(b);
+l.setAttribute('href',u);l.setAttribute('download',`auditorias_${new Date().toISOString().split('T')[0]}.csv`);l.style.visibility='hidden';document.body.appendChild(l);l.click();document.body.removeChild(l);st('Exportado','s');
+}
+
+// Modal
+function sm(t,b,cb){gid('mt').textContent=t;gid('mb').textContent=b;ma=cb;gid('mo').classList.add('a')}
+function cm(){gid('mo').classList.remove('a');ma=null}
+function cf(){if(ma)ma();cm()}
+gid('mo').addEventListener('click',e=>{if(e.target===gid('mo'))cm()});
+
+// Toast
+function st(m,t='s'){
+let c=gid('toc'),d=document.createElement('div');d.className=`to ${t==='s'?'s':'e'}`;
+d.innerHTML=`<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">${t==='s'?'<polyline points="20 6 9 17 4 12"/>':'<circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/>'}</svg>${m}`;
+c.appendChild(d);setTimeout(()=>{d.style.opacity='0';d.style.transform='translateX(20px)';setTimeout(()=>d.remove(),300)},3000);
+}
+
+// Helpers
+function fd(d){if(!d)return'-';return new Date(d).toLocaleDateString('es-ES',{day:'2-digit',month:'2-digit',year:'numeric'})}
+</script>
+</body>
+</html>
